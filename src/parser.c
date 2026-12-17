@@ -43,7 +43,18 @@ int parse(token_list_t *tokens, pipeline_t *pipeline)
         switch (token->type)
         {
             case TOKEN_WORD:
-                cmd->argv[cmd->argc++] = strdup(token->text);
+                if (cmd->argc >= MAX_ARGS - 1)
+                {
+                    printf("Parser Error : too many arguments\n");
+                    return 0;
+                }
+                cmd->argv[cmd->argc] = strdup(token->text);
+                if (cmd->argv[cmd->argc] == NULL)
+                {
+                    perror("strdup");
+                    return 0;
+                }
+                cmd->argc++;
                 i++;
                 break;
 
