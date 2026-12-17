@@ -23,6 +23,13 @@ int lexer(const char *input, token_list_t *list)
             continue;
         }
 
+        // Reserve the final slot for TOKEN_END. Never run a partial command.
+        if (list->count >= MAX_TOKENS - 1)
+        {
+            printf("Lexer Error : too many tokens\n");
+            return -1;
+        }
+
         // Pipe operator
         if (input[i] == '|')
         {
@@ -80,10 +87,12 @@ int lexer(const char *input, token_list_t *list)
                 i++; // Skip opening single quote
                 while (i < len && input[i] != '\'')
                 {
-                    if (j < MAX_TOKEN_LEN - 1)
+                    if (j >= MAX_TOKEN_LEN - 1)
                     {
-                        word[j++] = input[i];
+                        printf("Lexer Error : word too long\n");
+                        return -1;
                     }
+                    word[j++] = input[i];
                     i++;
                 }
                 if (i >= len)
@@ -98,10 +107,12 @@ int lexer(const char *input, token_list_t *list)
                 i++; // Skip opening double quote
                 while (i < len && input[i] != '"')
                 {
-                    if (j < MAX_TOKEN_LEN - 1)
+                    if (j >= MAX_TOKEN_LEN - 1)
                     {
-                        word[j++] = input[i];
+                        printf("Lexer Error : word too long\n");
+                        return -1;
                     }
+                    word[j++] = input[i];
                     i++;
                 }
                 if (i >= len)
@@ -116,19 +127,23 @@ int lexer(const char *input, token_list_t *list)
                 i++; // Skip backslash
                 if (i < len)
                 {
-                    if (j < MAX_TOKEN_LEN - 1)
+                    if (j >= MAX_TOKEN_LEN - 1)
                     {
-                        word[j++] = input[i];
+                        printf("Lexer Error : word too long\n");
+                        return -1;
                     }
+                    word[j++] = input[i];
                     i++;
                 }
             }
             else
             {
-                if (j < MAX_TOKEN_LEN - 1)
+                if (j >= MAX_TOKEN_LEN - 1)
                 {
-                    word[j++] = input[i];
+                    printf("Lexer Error : word too long\n");
+                    return -1;
                 }
+                word[j++] = input[i];
                 i++;
             }
         }

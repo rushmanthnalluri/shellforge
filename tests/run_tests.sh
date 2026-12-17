@@ -166,6 +166,14 @@ expect_line builtin-cd-pwd "$OUT" '/tmp'
 OUT=$(run_shell 'definitely_not_a_real_command_xyz')
 expect_match exec-error "$OUT" '([Nn]o such file|execvp)'
 
+# Reserve space for the word terminator, TOKEN_END and the argv sentinel.
+WORD=$(printf '%0127d' 0)
+expect_line word-limit "$(run_shell "echo $WORD")" "$WORD"
+expect_line word-overflow "$(run_shell "echo \"${WORD}x\"")" 'Lexer Error : word too long'
+ARGS=$(printf ' x%.0s' {1..126})
+expect_line token-limit "$(run_shell "echo$ARGS")" "${ARGS# }"
+expect_line token-overflow "$(run_shell "echo$ARGS x")" 'Lexer Error : too many tokens'
+
 echo '----------------------------------------'
 echo "Summary: $PASS_COUNT passed, $FAIL_COUNT failed"
 

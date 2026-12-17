@@ -13,6 +13,20 @@
 #include "jobs.h"
 #include "job_control.h"
 
+// parse initializes each counted command, even on a later syntax error.
+// Expansion replaces owned strings, so release the final argv values here.
+static void free_arguments(pipeline_t *pipeline)
+{
+    for (int i = 0; i < pipeline->command_count; i++)
+    {
+        command_t *cmd = &pipeline->commands[i];
+        for (int j = 0; j < cmd->argc; j++)
+        {
+            free(cmd->argv[j]);
+        }
+    }
+}
+
 int main(void)
 {
     /* Initialize job control: process group, terminal, signals */
@@ -78,6 +92,7 @@ int main(void)
                     // execute_builtin returns 1 to exit the shell
                     if (execute_builtin(&pipeline.commands[0]))
                     {
+                        free_arguments(&pipeline);
                         free(line);
                         break;
                     }
@@ -90,6 +105,7 @@ int main(void)
                     execute_pipeline(&pipeline, line);
                 }
             }
+            free_arguments(&pipeline);
         }
 
         free(line);
